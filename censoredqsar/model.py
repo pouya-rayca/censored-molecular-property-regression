@@ -86,10 +86,10 @@ def analyze(data):
     x, lo, hi = dataset(data)
     w, sd = fit(x, lo, hi, data.get("penalty", 1))
     pred = w[0] + x @ w[1:]
-    return dict(
-        coefficients=dict(zip(NAMES, w.tolist())),
-        sigma=sd,
-        fitted=pred.tolist(),
-        log_likelihood=float(log_probability(pred, sd, lo, hi).sum()),
-        scale_at_bound=bool(abs(np.log(sd)) > 5.999),
-    )
+    return {
+        "coefficients": dict(zip(NAMES, w.tolist())),
+        "sigma": sd,
+        "fitted": pred.tolist(),
+        "log_likelihood": float(log_probability(pred, sd, lo, hi).sum()),
+        "scale_at_bound": bool(abs(np.log(sd)) > 5.999),
+    }

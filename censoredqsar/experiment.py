@@ -26,11 +26,11 @@ def experiment():
         slopes.append([fitted[1], naive[1]])
     out = {}
     for method, values in zip(["likelihood", "clipped"], np.array(slopes).T):
-        out[method] = dict(
-            mean_slope=float(values.mean()),
-            rmse=float(np.sqrt(np.mean((values - 0.8) ** 2))),
-        )
-    return dict(truth=0.8, methods=out)
+        out[method] = {
+            "mean_slope": float(values.mean()),
+            "rmse": float(np.sqrt(np.mean((values - 0.8) ** 2))),
+        }
+    return {"truth": 0.8, "methods": out}
 
 
 if __name__ == "__main__":

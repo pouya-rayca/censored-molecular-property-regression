@@ -23,6 +23,8 @@ def audit(data, result):
     if samples:
         for name, col in zip(NAMES, np.asarray(samples).T):
             intervals[name] = np.percentile(col, [2.5, 50, 97.5]).tolist()
-    return dict(
-        successful=len(samples), discarded=n - len(samples), percentiles=intervals
-    )
+    return {
+        "successful": len(samples),
+        "discarded": n - len(samples),
+        "percentiles": intervals,
+    }
