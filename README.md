@@ -1,47 +1,53 @@
-# Censored Qsar
+# Molecular property regression when an assay reports a limit
 
-Fit molecular descriptor models to exact, bounded and censored measurements by maximum likelihood.
+A value reported as above 1.5 says the latent response cleared a threshold. Recording exactly 1.5 creates an artificial pile-up. The fitted slope can flatten even when every underlying measurement follows a linear relationship.
 
-## Research question
+Fit molecular descriptor models to exact, bounded and censored measurements by maximum likelihood. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
 
-How should a model treat a measurement reported only as above or below a detection limit? Model the response as Gaussian around a linear function of molecular weight, calculated logP and topological polar surface area. Optimize the density for exact measurements and the integrated probability for intervals. Use survival probabilities in the upper tail to avoid subtracting two values close to one.
+```mermaid
+flowchart LR
+    A["Molecular descriptors"]
+    B["Observation intervals"]
+    C["Stable normal log mass"]
+    D["Penalized likelihood"]
+    E["Compound bootstrap"]
+    A --> B --> C --> D --> E
+```
 
-## Run an experiment
+## Run the study
 
-Use Python 3.11 or 3.12. The example runs locally without API keys or a network connection after installation.
+Use Python 3.11 or 3.12 from the repository root.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e '.[test,service]'
 censored-qsar examples/input.json
+python -m censoredqsar.experiment
 python -m pytest -q
 ```
 
-[Input fixture](examples/input.json) · [Example output](examples/report.json) · [Implementation](censoredqsar/model.py)
+The first command after installation reads [this input](examples/input.json) and writes a JSON report to standard output. The second runs the [controlled study](censoredqsar/experiment.py). Compare your output with the [reference report](examples/report.json) and [recorded experiment](examples/experiment.json). Minor floating-point differences can occur across numerical libraries.
 
-## Data and interpretation
+## What to look for
 
-Each SMILES has a matching pair of limits in the response scale. Equal limits mean an exact value. JSON null opens one side. The positive ridge penalty acts on standardized slopes. Coefficients in the report are converted back to raw descriptor units. At least two distinct exact values are required as scale anchors.
+The planted slope was 0.8. The interval model recovered 0.808 on average across 40 replicates. Clipping recovered 0.646.
 
-## Scope
+An exact observation takes a separate density branch. In the upper tail, use the reflected normal distribution before subtracting cumulative probabilities. Inspect the fitted scale bound and discarded bootstrap count before interpreting any coefficient interval.
+
+## Read the implementation
+
+| Question | Start here |
+| --- | --- |
+| Which assumptions drive the result? | [Derivation, worked example and failure modes](docs/methods.md) |
+| What does the estimator actually compute? | [Core implementation](censoredqsar/model.py) and [audit](censoredqsar/audit.py) |
+| Which checks are independent? | [Verification protocol](docs/verification.md) and [Rust computation](native/check.rs) |
+| How are runs stored and compared? | [Architecture and transaction model](docs/architecture.md) |
+| How do I replay a batch? | [Operator guide](docs/operations.md) |
+| How do I challenge the assumptions? | [Tests](tests) and [experiment design](docs/experiment.md) |
+
+## Scope and provenance
 
 The bounded residual scale assumes a response range appropriate to log-scale properties. Descriptor effects are associational. The example contains too few structures to estimate predictive accuracy. The example uses synthetic data. Its results are a check on the implementation and carry no empirical performance claim.
 
-## Validation study
-
-Measure coefficient stability with a compound bootstrap. Resample compounds with their censoring limits and refit the standardized model each time. Percentiles summarize successful fits only. Report discarded draws so a poorly identified experiment is visible.
-
-See the [analysis](censoredqsar/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
-
-## Reproduce the experiment
-
-**Quantify slope attenuation from replacing censored values with limits**
-
-Simulate a single standardized descriptor with a known slope and Gaussian error. Censor both tails at ±1.2 and compare the interval likelihood with a regression on clipped values over 40 repeated datasets. The simulation tests recovery under the assumed model only.
-
-```sh
-python -m censoredqsar.experiment
-```
-
-[Experiment code](censoredqsar/experiment.py) · [Recorded results](examples/experiment.json) · [Checks](tests/test_experiment.py)
+This research prototype includes AI-assisted code and documentation. The model, audit, experiment and Rust calculation are specific to this project. The local run service, Go client and Java comparison utility follow a shared implementation across the portfolio so each repository can run independently.
