@@ -33,3 +33,15 @@ The bounded residual scale assumes a response range appropriate to log-scale pro
 Measure coefficient stability with a compound bootstrap. Resample compounds with their censoring limits and refit the standardized model each time. Percentiles summarize successful fits only. Report discarded draws so a poorly identified experiment is visible.
 
 See the [analysis](censoredqsar/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
+
+## Reproduce the experiment
+
+**Quantify slope attenuation from replacing censored values with limits**
+
+Simulate a single standardized descriptor with a known slope and Gaussian error. Censor both tails at ±1.2 and compare the interval likelihood with a regression on clipped values over 40 repeated datasets. The simulation tests recovery under the assumed model only.
+
+```sh
+python -m censoredqsar.experiment
+```
+
+[Experiment code](censoredqsar/experiment.py) · [Recorded results](examples/experiment.json) · [Checks](tests/test_experiment.py)
