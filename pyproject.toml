@@ -17,10 +17,10 @@ test = ["pytest>=8", "httpx2>=2", "fastapi>=0.168", "starlette>=1.11", "sqlalche
 censored-qsar = "censoredqsar.__main__:main"
 
 [tool.setuptools]
-packages = ["censoredqsar"]
+packages = ["censoredqsar", "assaylab"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "assaylab/tests"]
 
 [tool.setuptools.package-data]
 censoredqsar = ["schema.sql"]
