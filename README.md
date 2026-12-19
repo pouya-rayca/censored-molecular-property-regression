@@ -1,5 +1,7 @@
 # Molecular property regression when an assay reports a limit
 
+[![Tracked source bytes by language, including tests](docs/source-bytes.svg)](#implementation-map)
+
 A value reported as above 1.5 says the latent response cleared a threshold. Recording exactly 1.5 creates an artificial pile-up. The fitted slope can flatten even when every underlying measurement follows a linear relationship.
 
 Fit molecular descriptor models to exact, bounded and censored measurements by maximum likelihood. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
@@ -18,7 +20,7 @@ flowchart LR
 
 **[Estimating the response distribution from assay limits](docs/advanced-computation.md)**
 
-Use the [Go estimator](../science/main.go) to inspect the marginal distribution before committing to a Gaussian descriptor model. It uses only the observation intervals. This provides a baseline for how much information the reported thresholds actually contain.
+Use the [Go estimator](science/main.go) to inspect the marginal distribution before committing to a Gaussian descriptor model. It uses only the observation intervals. This provides a baseline for how much information the reported thresholds actually contain.
 
 ```sh
 go run ./science < examples/input.json
@@ -27,6 +29,8 @@ go run ./science < examples/input.json
 [Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Implementation map
+
+The chart counts bytes in tracked source and test files by extension. It excludes data, documentation, lockfiles and workflow configuration. Rebuild it from the repository root with `python scripts/source_bytes.py` after staging new files. GitHub Linguist uses its own classification rules.
 
 | Language | Module | Responsibility |
 | --- | --- | --- |
