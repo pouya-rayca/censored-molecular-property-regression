@@ -14,6 +14,18 @@ flowchart LR
     A --> B --> C --> D --> E
 ```
 
+## Additional analysis
+
+**[Estimating the response distribution from assay limits](docs/advanced-computation.md)**
+
+Use the [Go estimator](../science/main.go) to inspect the marginal distribution before committing to a Gaussian descriptor model. It uses only the observation intervals. This provides a baseline for how much information the reported thresholds actually contain.
+
+```sh
+go run ./science < examples/input.json
+```
+
+[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
+
 ## Implementation map
 
 | Language | Module | Responsibility |
