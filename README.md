@@ -2,7 +2,17 @@
 
 A value reported as above 1.5 says the latent response cleared a threshold. Recording exactly 1.5 creates an artificial pile-up. The fitted slope can flatten even when every underlying measurement follows a linear relationship.
 
-Fit molecular descriptor models to exact, bounded and censored measurements by maximum likelihood. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
+[Replicate the comparison](RESEARCH.md) · [Run locally](#run-the-study) · [Methods](docs/methods.md) · [Verification](docs/verification.md) · [Service guide](docs/operations.md)
+
+## How much does one assay limit move the fitted curve?
+
+Two substitutions at the reporting limits move the fitted logP coefficient from **1.292 to 1.060** in the synthetic example. Inspect the fitted mean for the molecule that crossed the upper reporting limit before deciding how to encode that observation. [See the sensitivity analysis →](RESEARCH.md)
+
+## How much uncertainty is shared by measurements from the same batch?
+
+The [replicate study](assaylab/results.json) simulates censored observations with a shared batch offset. Under strong sorting by batch, nominal 95% slope intervals covered the truth in 73 of 80 grouped fits and 48 of 80 independent fits.
+
+[Batch effects in censored measurements](assaylab/README.md) · [Study implementation](assaylab/)
 
 ```mermaid
 flowchart LR
@@ -13,18 +23,6 @@ flowchart LR
     E["Compound bootstrap"]
     A --> B --> C --> D --> E
 ```
-
-## Additional analysis
-
-**[Estimating the response distribution from assay limits](docs/advanced-computation.md)**
-
-Use the [Go estimator](science/main.go) to inspect the marginal distribution before committing to a Gaussian descriptor model. It uses only the observation intervals. This provides a baseline for how much information the reported thresholds actually contain.
-
-```sh
-go run ./science < examples/input.json
-```
-
-[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Run the study
 
@@ -46,6 +44,16 @@ The first command after installation reads [this input](examples/input.json) and
 The planted slope was 0.8. The interval model recovered 0.808 on average across 40 replicates. Clipping recovered 0.646.
 
 An exact observation takes a separate density branch. In the upper tail, use the reflected normal distribution before subtracting cumulative probabilities. Inspect the fitted scale bound and discarded bootstrap count before interpreting any coefficient interval.
+
+## [Estimating the response distribution from assay limits](docs/advanced-computation.md)
+
+Use the [Go estimator](science/main.go) to inspect the marginal distribution before committing to a Gaussian descriptor model. It uses only the observation intervals. This provides a baseline for how much information the reported thresholds actually contain.
+
+```sh
+go run ./science < examples/input.json
+```
+
+[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Read the implementation
 
