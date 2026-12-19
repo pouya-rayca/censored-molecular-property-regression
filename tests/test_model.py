@@ -23,4 +23,4 @@ def test_exact_constant_design():
 @pytest.mark.parametrize("bounds", [[[None, None]], [[2, 1]], [[0, np.nan]], []])
 def test_bad_limit(bounds):
     with pytest.raises(ValueError):
-        dataset(dict(smiles=["C"], bounds=bounds))
+        dataset({"smiles": ["C"], "bounds": bounds})
