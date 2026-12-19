@@ -27,3 +27,9 @@ Each SMILES has a matching pair of limits in the response scale. Equal limits me
 ## Scope
 
 The bounded residual scale assumes a response range appropriate to log-scale properties. Descriptor effects are associational. The example contains too few structures to estimate predictive accuracy. The example uses synthetic data. Its results are a check on the implementation and carry no empirical performance claim.
+
+## Validation study
+
+Measure coefficient stability with a compound bootstrap. Resample compounds with their censoring limits and refit the standardized model each time. Percentiles summarize successful fits only. Report discarded draws so a poorly identified experiment is visible.
+
+See the [analysis](censoredqsar/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
